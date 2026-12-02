@@ -12,5 +12,8 @@
     "korean-history"
   ],
   "author": "Gyungmin Jo",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
 }
