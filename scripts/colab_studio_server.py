@@ -8,19 +8,38 @@ import hanja
 
 MODEL_ID = "darkstar-11e/sillok-100m"
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+LAZY_MODEL = os.environ.get("SILLOK_LAZY_MODEL", "0") == "1"
 SEARCH_DB_PATH = os.environ.get("SILLOK_SEARCH_DB", "/content/sillok_search.db")
 if not os.path.exists(SEARCH_DB_PATH) and os.path.exists("data/processed/sillok_search.db"):
     SEARCH_DB_PATH = "data/processed/sillok_search.db"
 
-print(f"Loading {MODEL_ID} on {DEVICE}...", flush=True)
-tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-model = AutoModelForCausalLM.from_pretrained(
-    MODEL_ID,
-    dtype=torch.float16 if DEVICE == "cuda" else torch.float32,
-    device_map=DEVICE,
-)
-model.eval()
-print("Model loaded successfully!", flush=True)
+_model_lock = threading.Lock()
+tokenizer = None
+model = None
+
+
+def ensure_model_loaded():
+    global tokenizer, model
+    if model is not None and tokenizer is not None:
+        return tokenizer, model
+    with _model_lock:
+        if model is None or tokenizer is None:
+            print(f"Loading {MODEL_ID} on {DEVICE}...", flush=True)
+            tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+            model = AutoModelForCausalLM.from_pretrained(
+                MODEL_ID,
+                dtype=torch.float16 if DEVICE == "cuda" else torch.float32,
+                device_map=DEVICE,
+            )
+            model.eval()
+            print("Model loaded successfully!", flush=True)
+    return tokenizer, model
+
+
+if not LAZY_MODEL:
+    ensure_model_loaded()
+else:
+    print(f"Lazy model loading enabled (SILLOK_LAZY_MODEL=1); {MODEL_ID} will load on first /api/generate request.", flush=True)
 
 # ---------------------------------------------------------------------------
 # Historical Glossary & Natural-Language Query Processing
@@ -528,9 +547,10 @@ class StudioHandler(BaseHTTPRequestHandler):
                 prompt = f"<|bos|><|king|>{king}<|date|>{date}<|subject|>{subject}<|title|>{title}<|hanja|>"
 
             t0 = time.time()
-            inputs = tokenizer(prompt, return_tensors="pt").to(DEVICE)
+            tok, mdl = ensure_model_loaded()
+            inputs = tok(prompt, return_tensors="pt").to(DEVICE)
             with torch.no_grad():
-                outputs = model.generate(
+                outputs = mdl.generate(
                     **inputs,
                     max_new_tokens=max_new_tokens,
                     temperature=temperature,
@@ -538,7 +558,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                     repetition_penalty=rep_pen,
                 )
             elapsed = time.time() - t0
-            full_text = tokenizer.decode(outputs[0], skip_special_tokens=False)
+            full_text = tok.decode(outputs[0], skip_special_tokens=False)
             new_text = full_text[len(prompt) :].replace("<|eos|>", "").strip()
 
             p_toks = inputs["input_ids"].shape[1]
