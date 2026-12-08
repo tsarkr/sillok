@@ -2,13 +2,16 @@ import os, sys, time, json, re, sqlite3, urllib.parse, threading
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from collections import Counter
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import hanja
+
+try:
+    import hanja
+except ImportError:
+    hanja = None
 
 MODEL_ID = "darkstar-11e/sillok-100m"
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 LAZY_MODEL = os.environ.get("SILLOK_LAZY_MODEL", "0") == "1"
+DEVICE = "cpu"
+torch = None
 SEARCH_DB_PATH = os.environ.get("SILLOK_SEARCH_DB", "/content/sillok_search.db")
 if not os.path.exists(SEARCH_DB_PATH) and os.path.exists("data/processed/sillok_search.db"):
     SEARCH_DB_PATH = "data/processed/sillok_search.db"
@@ -19,11 +22,16 @@ model = None
 
 
 def ensure_model_loaded():
-    global tokenizer, model
+    global tokenizer, model, torch, DEVICE
     if model is not None and tokenizer is not None:
         return tokenizer, model
     with _model_lock:
         if model is None or tokenizer is None:
+            import torch as _torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+
+            torch = _torch
+            DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
             print(f"Loading {MODEL_ID} on {DEVICE}...", flush=True)
             tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
             model = AutoModelForCausalLM.from_pretrained(
@@ -547,7 +555,11 @@ class StudioHandler(BaseHTTPRequestHandler):
                 prompt = f"<|bos|><|king|>{king}<|date|>{date}<|subject|>{subject}<|title|>{title}<|hanja|>"
 
             t0 = time.time()
-            tok, mdl = ensure_model_loaded()
+            try:
+                tok, mdl = ensure_model_loaded()
+            except Exception as e:
+                self._send_json(503, {"error": f"로컬 경량 폴백 모드에서는 AI 한문 생성 모델이 비활성화되어 있습니다 ({e}). 실록 원문 검색 기능은 정상 이용 가능합니다."})
+                return
             inputs = tok(prompt, return_tensors="pt").to(DEVICE)
             with torch.no_grad():
                 outputs = mdl.generate(
