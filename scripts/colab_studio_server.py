@@ -604,8 +604,10 @@ class StudioHandler(BaseHTTPRequestHandler):
 
 
 def run():
-    server = ThreadingHTTPServer(("0.0.0.0", 8020), StudioHandler)
-    print("Serving Sillok Archive Search & Studio API on 0.0.0.0:8020...", flush=True)
+    host = os.environ.get("SILLOK_BIND_HOST", "0.0.0.0")
+    port = int(os.environ.get("SILLOK_BIND_PORT", "8020"))
+    server = ThreadingHTTPServer((host, port), StudioHandler)
+    print(f"Serving Sillok Archive Search & Studio API on {host}:{port}...", flush=True)
     server.serve_forever()
 
 
