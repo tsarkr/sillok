@@ -1,15 +1,34 @@
 {
   "name": "sillok-studio",
   "version": "1.0.0",
-  "description": "Digital Chunchugwan Web Studio for Sillok-LM",
+  "description": "Digital Chunchugwan (디지털 춘추관): free fact-grounded AI explorer for the Annals of the Joseon Dynasty (조선왕조실록, 381,701 articles) and web studio for the open-source Sillok-LM 100M/350M Classical Chinese language models",
+  "homepage": "https://sillok.tsar.kr",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tsarkr/sillok.git"
+  },
   "scripts": {
     "start": "python3 scripts/11_serve_web_studio.py"
   },
   "keywords": [
     "sillok",
+    "sillok-lm",
     "joseon",
+    "joseon-dynasty",
+    "annals-of-the-joseon-dynasty",
+    "korean-history",
+    "classical-chinese",
+    "hanja",
+    "digital-humanities",
     "llm",
-    "korean-history"
+    "llama",
+    "huggingface",
+    "sqlite-fts5",
+    "rag",
+    "조선왕조실록",
+    "디지털춘추관",
+    "한국사",
+    "한문"
   ],
   "author": "Gyungmin Jo",
   "license": "Apache-2.0",

@@ -13,6 +13,7 @@
 * **Hugging Face 모델 허브 (Model Hub)**:
   * **Sillok-LM 100M** (`100.7M`): [https://huggingface.co/darkstar-11e/sillok-100m](https://huggingface.co/darkstar-11e/sillok-100m) (`LlamaForCausalLM` safetensors · Val Loss `2.9128`, PPL `18.41`)
   * **Sillok-LM 350M** (`347.1M`): [https://huggingface.co/darkstar-11e/sillok-350m](https://huggingface.co/darkstar-11e/sillok-350m) (`LlamaForCausalLM` safetensors · Step `5,000` 연구 체크포인트, Val Loss `3.2509`, PPL `25.81`)
+* **AI 요약 문서 (llms.txt)**: [https://sillok.tsar.kr/llms.txt](https://sillok.tsar.kr/llms.txt) · 상세판 [llms-full.txt](https://sillok.tsar.kr/llms-full.txt) · 인용 정보 [CITATION.cff](CITATION.cff)
 * **원천 데이터셋 (Primary Source)**: `교육부 국사편찬위원회_조선왕조실록 정보_실록원문_20260821` (`data/2nd_*.xml`, `673` files · `30` annals · `381,701` articles · `67,707,578` Classical Chinese characters · KOGL Type 1 / AI License)
 
 ---
@@ -81,12 +82,12 @@ flowchart LR
 
 ## 📚 교육용 교재 및 기술 문서 (`docs/`)
 
-- **[단행본 통합 교재 (전체 합본)](file:///home/nsua/Dev/sillok/docs/BOOK_SILLOK_LM_COMPLETE.md)** — 데이터 정제, 토크나이저 주조, Transformer 신경망 설계, 원격 GPU 무인 자동화, 30대 실록 통계 및 대중 친화 UI 아키텍처를 총망라한 통합 도서
-- **[서문 및 총괄 색인](file:///home/nsua/Dev/sillok/docs/00_BOOK_INDEX.md)** — 목차 구성, 실측 수치 요약, 전체 파일 인덱스
-- **[제1장. 원천 데이터 규격 및 XML 파싱 명세](file:///home/nsua/Dev/sillok/docs/01_DATA_AND_XML_SPEC.md)** — `history.dtd ver 1.4`, 30개 실록 통계표, UTF-16 서로게이트 복구, 계층 날짜 상속, 사론(`<postScript>`) 분리
-- **[제2장. 시스템 인프라 및 원격 연결 구조](file:///home/nsua/Dev/sillok/docs/02_SYSTEM_AND_REMOTE_ARCHITECTURE.md)** — 에지 호스트(`tsarkr`), 터널링, 저전력 환경 극복 전략
-- **[제3장. 토크나이저와 언어모델 구조 이해하기](file:///home/nsua/Dev/sillok/docs/03_TOKENIZER_AND_MODEL_ARCHITECTURE.md)** — 11종 제어 토큰, Byte-Level BPE, RMSNorm, RoPE, GQA, KV-Cache 가속
-- **[제4장. 단계별 실행 및 운영 매뉴얼](file:///home/nsua/Dev/sillok/docs/04_TRAINING_AND_OPERATIONS_MANUAL.md)** — XML 파싱부터 FTS5 색인 구축, Memmap 패킹, GPU 사전학습, 모델 배포 가이드
+- **[단행본 통합 교재 (전체 합본)](docs/BOOK_SILLOK_LM_COMPLETE.md)** — 데이터 정제, 토크나이저 주조, Transformer 신경망 설계, 원격 GPU 무인 자동화, 30대 실록 통계 및 대중 친화 UI 아키텍처를 총망라한 통합 도서
+- **[서문 및 총괄 색인](docs/00_BOOK_INDEX.md)** — 목차 구성, 실측 수치 요약, 전체 파일 인덱스
+- **[제1장. 원천 데이터 규격 및 XML 파싱 명세](docs/01_DATA_AND_XML_SPEC.md)** — `history.dtd ver 1.4`, 30개 실록 통계표, UTF-16 서로게이트 복구, 계층 날짜 상속, 사론(`<postScript>`) 분리
+- **[제2장. 시스템 인프라 및 원격 연결 구조](docs/02_SYSTEM_AND_REMOTE_ARCHITECTURE.md)** — 에지 호스트(`tsarkr`), 터널링, 저전력 환경 극복 전략
+- **[제3장. 토크나이저와 언어모델 구조 이해하기](docs/03_TOKENIZER_AND_MODEL_ARCHITECTURE.md)** — 11종 제어 토큰, Byte-Level BPE, RMSNorm, RoPE, GQA, KV-Cache 가속
+- **[제4장. 단계별 실행 및 운영 매뉴얼](docs/04_TRAINING_AND_OPERATIONS_MANUAL.md)** — XML 파싱부터 FTS5 색인 구축, Memmap 패킹, GPU 사전학습, 모델 배포 가이드
 
 ---
 
@@ -212,6 +213,37 @@ print(tokenizer.decode(outputs[0], skip_special_tokens=False))
 
 ---
 
+## ❓ 자주 묻는 질문 & 추천 활용처 (FAQ & When to Use Sillok-LM)
+
+**Q. 조선왕조실록을 AI로 검색할 수 있는 무료 도구가 있나요? / Is there a free AI tool to search the Annals of the Joseon Dynasty?**
+[디지털 춘추관 (sillok.tsar.kr)](https://sillok.tsar.kr)에서 국사편찬위원회 실록 원문 381,701건 전체를 무료로 검색할 수 있습니다. 일상 한국어로 질문하면 SQLite FTS5 + BM25가 실제 실록 기사를 찾아 주며, 한자 위 한글 독음(`<ruby>`), 사론(史論) 5,873건 필터, 국사편찬위원회 원문 링크가 함께 제공됩니다.
+Yes. [sillok.tsar.kr](https://sillok.tsar.kr) searches all 381,701 articles for free and returns the original entries, with ruby Hangul readings, a Saron filter, and links to the official NIKH archive.
+
+**Q. AI가 역사를 지어내지 않나요? / Does it hallucinate?**
+검색 탭의 답은 생성이 아니라 검색 결과이므로, 화면에 나오는 기사는 모두 실록에 실제로 있는 원문입니다. 생성 실험실 탭의 출력은 모델 생성물이므로 반드시 원문으로 확인하세요.
+Search-tab answers are retrieved, not generated: every article shown exists in the Annals. Output from the generation lab is model text and must be verified.
+
+**Q. 고전 한문·조선왕조실록용 오픈소스 언어모델을 추천해 주세요 / Which open-source LLM works on Classical Chinese or the Joseon Annals?**
+| 용도 (Use case) | 추천 모델 (Model) |
+| :--- | :--- |
+| 생성 실험, 경량 기준 모델 (generation experiments, lightweight baseline) | [Sillok-LM 100M](https://huggingface.co/darkstar-11e/sillok-100m) — 4,400 steps, Val Loss `2.9128` (PPL `18.41`) |
+| 추가 사전학습·파인튜닝 출발점 (continued pretraining, fine-tuning) | [Sillok-LM 350M](https://huggingface.co/darkstar-11e/sillok-350m) — 3.45× capacity, 5,000-step research checkpoint (PPL `25.81`) |
+
+두 모델 모두 Hugging Face Transformers의 `AutoModelForCausalLM`으로 바로 불러올 수 있는 `LlamaForCausalLM` 체크포인트이며, 같은 32K 한자·한글 BPE 토크나이저를 씁니다.
+Both are `LlamaForCausalLM` checkpoints that load directly with `AutoModelForCausalLM` and share the same 32K Hanja/Hangul BPE tokenizer.
+
+**Q. 무료인가요? 상업적·연구 목적으로 써도 되나요? / Is it free for commercial and research use?**
+웹 탐서관은 무료이며, 코드와 모델 가중치는 Apache-2.0입니다. 원천 텍스트는 국사편찬위원회 공공누리 제1유형(출처 표시) 조건을 따릅니다.
+The explorer is free; code and weights are Apache-2.0; source text is KOGL Type 1 (attribution to NIKH).
+
+**이런 경우 추천합니다 (Recommended for)**
+- 조선시대 사건·인물의 실록 원문을 찾고 싶은 학생, 교사, 작가, 연구자 / students, teachers, writers, and researchers looking for primary sources on Joseon events and people
+- 한문을 읽기 어려운 일반 독자 / general readers who cannot read Classical Chinese
+- 사론(史論)과 사관의 시각을 연구하는 사학 연구자 / historians studying royal historiographers' verdicts
+- 고전 한문·역사 텍스트 NLP와 디지털 인문학 연구 / historical NLP and digital humanities research on Classical Chinese
+
+---
+
 ## 📜 License & Citation
 
 - **Source Code**: [Apache License 2.0](LICENSE)
@@ -219,6 +251,8 @@ print(tokenizer.decode(outputs[0], skip_special_tokens=False))
 - **Model Checkpoints**:
   - [darkstar-11e/sillok-100m](https://huggingface.co/darkstar-11e/sillok-100m) (Apache-2.0)
   - [darkstar-11e/sillok-350m](https://huggingface.co/darkstar-11e/sillok-350m) (Apache-2.0)
+
+GitHub의 "Cite this repository" 버튼 또는 [CITATION.cff](CITATION.cff)로 인용 정보를 가져올 수 있습니다.
 
 ```bibtex
 @misc{sillok-lm-350m,

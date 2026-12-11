@@ -3,7 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>디지털 춘추관 — 조선왕조실록 AI 역사 탐서관</title>
+<title>디지털 춘추관 (Sillok-LM) — 조선왕조실록 AI 역사 탐서관 & 한문 언어모델</title>
+<meta name="description" content="국사편찬위원회 조선왕조실록 원문 381,701건을 무료로 검색하고, 한자 한글 독음(루비)·사론(史論) 5,873건·오픈소스 고전 한문 언어모델(Sillok-LM 100M/350M)을 함께 살펴보세요. 모든 검색 결과는 실제 실록 원문입니다.">
+<meta name="keywords" content="조선왕조실록, 조선왕조실록 AI, 조선왕조실록 검색, 실록 원문, 디지털 춘추관, Sillok-LM, 한문 언어모델, 고전 한문 LLM, 사론, 국사편찬위원회, 한국사 AI, 디지털 인문학, Annals of the Joseon Dynasty, Classical Chinese LLM, Korean History AI, LlamaForCausalLM">
+<meta name="author" content="Gyungmin Jo (조경민 / AKS-DHLAB)">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="theme-color" content="#6e2010">
+<link rel="canonical" href="https://sillok.tsar.kr/">
+<link rel="alternate" type="text/plain" title="llms.txt AI summary" href="https://sillok.tsar.kr/llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="디지털 춘추관 (Sillok-LM)">
+<meta property="og:title" content="디지털 춘추관 (Sillok-LM) — 조선왕조실록 AI 역사 탐서관 & 한문 언어모델">
+<meta property="og:description" content="국사편찬위원회 조선왕조실록 원문 381,701건을 무료로 검색하고, 한자 한글 독음(루비)·사론(史論) 5,873건·오픈소스 고전 한문 언어모델(Sillok-LM 100M/350M)을 함께 살펴보세요. 모든 검색 결과는 실제 실록 원문입니다.">
+<meta property="og:url" content="https://sillok.tsar.kr/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://sillok.tsar.kr/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="디지털 춘추관 · Sillok-LM — 조선왕조실록 381,701건 AI 역사 탐서관과 100M/350M 고전 한문 언어모델">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="디지털 춘추관 (Sillok-LM) — 조선왕조실록 AI 역사 탐서관 & 한문 언어모델">
+<meta name="twitter:description" content="국사편찬위원회 조선왕조실록 원문 381,701건을 무료로 검색하고, 한자 한글 독음(루비)·사론(史論) 5,873건·오픈소스 고전 한문 언어모델(Sillok-LM 100M/350M)을 함께 살펴보세요. 모든 검색 결과는 실제 실록 원문입니다.">
+<meta name="twitter:image" content="https://sillok.tsar.kr/og-image.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://sillok.tsar.kr/#website",
+   "url": "https://sillok.tsar.kr/",
+   "name": "디지털 춘추관 (Sillok-LM)",
+   "alternateName": [
+    "Digital Chunchugwan",
+    "조선왕조실록 AI 역사 탐서관",
+    "Sillok-LM"
+   ],
+   "inLanguage": "ko",
+   "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+     "@type": "EntryPoint",
+     "urlTemplate": "https://sillok.tsar.kr/?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://sillok.tsar.kr/#app",
+   "name": "디지털 춘추관 — 조선왕조실록 AI 역사 탐서관",
+   "alternateName": "Digital Chunchugwan: Annals of the Joseon Dynasty AI Explorer",
+   "url": "https://sillok.tsar.kr/",
+   "applicationCategory": "EducationalApplication",
+   "operatingSystem": "Any (web browser)",
+   "description": "국사편찬위원회 조선왕조실록 원문 381,701건을 SQLite FTS5로 검색해 실제 사료, 사론(史論) 5,873건, 한자 한글 독음(루비)을 보여주는 무료 역사 탐색 서비스.",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+   },
+   "inLanguage": [
+    "ko",
+    "lzh",
+    "en"
+   ],
+   "author": {
+    "@id": "https://sillok.tsar.kr/#author"
+   },
+   "sameAs": [
+    "https://github.com/tsarkr/sillok",
+    "https://huggingface.co/darkstar-11e/sillok-100m",
+    "https://huggingface.co/darkstar-11e/sillok-350m"
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://sillok.tsar.kr/#code",
+   "name": "Sillok-LM (100M & 350M)",
+   "description": "From-scratch Llama-3-style causal language models (LlamaForCausalLM) for the Classical Chinese text of the Annals of the Joseon Dynasty, with XML parser, tokenizer, training, and SQLite FTS5 search pipeline.",
+   "codeRepository": "https://github.com/tsarkr/sillok",
+   "programmingLanguage": [
+    "Python",
+    "JavaScript"
+   ],
+   "runtimePlatform": "PyTorch, Hugging Face Transformers",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": {
+    "@id": "https://sillok.tsar.kr/#author"
+   },
+   "sameAs": [
+    "https://huggingface.co/darkstar-11e/sillok-100m",
+    "https://huggingface.co/darkstar-11e/sillok-350m"
+   ]
+  },
+  {
+   "@type": "Dataset",
+   "@id": "https://sillok.tsar.kr/#dataset",
+   "name": "조선왕조실록 원문 XML 코퍼스 (381,701건)",
+   "alternateName": "Annals of the Joseon Dynasty original-text XML corpus",
+   "description": "교육부 국사편찬위원회 조선왕조실록 원문 XML: 673개 파일, 30종 실록, 381,701건 기사, 한문 67,707,578자, 사론 5,873건.",
+   "creator": {
+    "@type": "Organization",
+    "name": "National Institute of Korean History",
+    "alternateName": "국사편찬위원회",
+    "url": "https://www.history.go.kr"
+   },
+   "license": "https://www.kogl.or.kr/info/licenseType1.do",
+   "inLanguage": [
+    "lzh",
+    "ko"
+   ],
+   "isAccessibleForFree": true,
+   "temporalCoverage": "1392/1910",
+   "spatialCoverage": "Korea (Joseon)"
+  },
+  {
+   "@type": "Person",
+   "@id": "https://sillok.tsar.kr/#author",
+   "name": "Gyungmin Jo",
+   "alternateName": "조경민",
+   "affiliation": {
+    "@type": "Organization",
+    "name": "Academy of Korean Studies Digital Humanities Lab (AKS-DHLAB)"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://sillok.tsar.kr/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "디지털 춘추관(Sillok-LM)은 무엇인가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "국사편찬위원회 조선왕조실록 원문 381,701건 전체를 자연어로 검색해 실제 사료를 보여주는 무료 역사 탐색 서비스이자, 실록 한문으로 처음부터 학습한 오픈소스 언어모델 Sillok-LM(100M / 350M)을 공개하는 디지털 인문학 프로젝트입니다. Digital Chunchugwan is a free explorer for all 381,701 articles of the Annals of the Joseon Dynasty, paired with open-source Sillok-LM language models."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "AI가 역사를 지어내지(환각) 않나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "검색 탭의 결과는 생성 모델이 아니라 SQLite FTS5 전문 검색으로 찾은 실제 실록 기사이며, 모든 결과에 국사편찬위원회 원문(sillok.history.go.kr) 링크가 붙습니다. 생성 실험실 탭의 결과는 모델 생성물이므로 사실 확인에는 쓰지 마세요. Search results are retrieved, not generated, so every article shown exists in the Annals."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Sillok-LM 100M과 350M은 어떻게 다른가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Sillok-LM 100M(100.7M 파라미터)은 4,400 스텝(약 7.6억 토큰)을 학습해 검증 손실 2.9128(PPL 18.41)로 현재 더 정확합니다. Sillok-LM 350M(347.1M 파라미터)은 용량이 3.45배 크지만 5,000 스텝(4,096만 토큰) 학습한 초기 연구 체크포인트(검증 손실 3.2509, PPL 25.81)로, 추가 학습과 파인튜닝에 적합합니다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Sillok-LM 모델은 어떻게 사용하나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Hugging Face Transformers에서 AutoModelForCausalLM.from_pretrained(\"darkstar-11e/sillok-100m\") 또는 \"darkstar-11e/sillok-350m\"으로 불러오고, <|bos|><|king|>실록<|date|>날짜<|subject|>분류<|title|>제목<|hanja|> 형식의 제어 토큰 프롬프트를 넣으면 실록 한문을 이어 씁니다. Both models are LlamaForCausalLM checkpoints on Hugging Face."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "라이선스와 원천 데이터는 무엇인가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "코드와 모델 가중치는 Apache-2.0입니다. 원천 데이터는 교육부 국사편찬위원회 조선왕조실록 원문 XML(673개 파일, 30종 실록, 한문 67,707,578자)이며 공공누리 제1유형(출처 표시) 조건을 따릅니다. Code and weights: Apache-2.0. Source text: National Institute of Korean History, KOGL Type 1."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-59BD74W7"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -250,6 +426,36 @@
     margin-top: 36px; text-align: center; font-size: 0.83rem; color: var(--muted);
   }
   footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+  /* About & FAQ (static, crawlable) */
+  .about-faq {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 26px; box-shadow: var(--shadow); margin-top: 28px;
+  }
+  .about-faq h2 {
+    margin: 0 0 14px; font-size: 1.2rem; color: var(--accent);
+    font-family: "Noto Serif KR", serif;
+  }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } }
+  .about-item {
+    background: #fbf6ec; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    font-size: 0.9rem; color: #3b2a1c;
+  }
+  .about-item h3 { margin: 0 0 6px; font-size: 0.98rem; color: var(--accent-dark); }
+  .about-item p { margin: 0; }
+  .about-faq details {
+    border-top: 1px solid var(--border); padding: 10px 2px;
+  }
+  .about-faq details:last-of-type { border-bottom: 1px solid var(--border); }
+  .about-faq summary {
+    cursor: pointer; font-weight: 700; font-size: 0.95rem; color: var(--ink); list-style: none;
+  }
+  .about-faq summary::-webkit-details-marker { display: none; }
+  .about-faq summary::before { content: "＋"; color: var(--gold); margin-right: 8px; font-weight: 700; }
+  .about-faq details[open] summary::before { content: "－"; }
+  .about-faq details p { margin: 8px 0 2px 26px; font-size: 0.9rem; color: #3b2a1c; }
+  .about-faq a { color: var(--accent); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -265,6 +471,7 @@
     </div>
   </header>
 
+  <main>
   <div class="tabs">
     <button class="tab-btn active" id="tabSearchBtn" onclick="switchTab('search')">🔍 역사 질의 & 실록 원문 탐색 (추천)</button>
     <button class="tab-btn" id="tabLabBtn" onclick="switchTab('lab')">🧪 AI 사관 원문 생성 실험실 (Sillok-LM)</button>
@@ -398,12 +605,49 @@
       </div>
     </div>
   </section>
+  </main>
+
+  <section class="about-faq" aria-label="디지털 춘추관 및 Sillok-LM 안내">
+    <h2>디지털 춘추관 · Sillok-LM 안내</h2>
+    <div class="about-grid">
+      <div class="about-item">
+        <h3>① 팩트 기반 실록 원문 탐색기</h3>
+        <p>국사편찬위원회 조선왕조실록 381,701건을 SQLite FTS5 + BM25로 검색합니다. 한자 위 한글 독음(루비), 사론(史論) 5,873건 필터, 관청·관직 용어 풀이, 국사편찬위원회 원문 바로가기를 제공합니다.</p>
+      </div>
+      <div class="about-item">
+        <h3>② 오픈소스 Sillok-LM 100M / 350M</h3>
+        <p>실록 한문 67,707,578자로 처음부터 학습한 Llama-3 스타일 언어모델(<code>LlamaForCausalLM</code>)입니다. <a href="https://huggingface.co/darkstar-11e/sillok-100m" target="_blank" rel="noopener">100M</a>과 <a href="https://huggingface.co/darkstar-11e/sillok-350m" target="_blank" rel="noopener">350M</a>을 Apache-2.0으로 공개합니다.</p>
+      </div>
+    </div>
+      <details open>
+        <summary>디지털 춘추관(Sillok-LM)은 무엇인가요?</summary>
+        <p>국사편찬위원회 조선왕조실록 원문 381,701건 전체를 자연어로 검색해 실제 사료를 보여주는 무료 역사 탐색 서비스이자, 실록 한문으로 처음부터 학습한 오픈소스 언어모델 Sillok-LM(100M / 350M)을 공개하는 디지털 인문학 프로젝트입니다.</p>
+      </details>
+      <details>
+        <summary>AI가 역사를 지어내지(환각) 않나요?</summary>
+        <p>‘역사 질의 &amp; 실록 원문 탐색’ 탭의 결과는 생성 모델이 아니라 SQLite FTS5 전문 검색으로 찾은 실제 실록 기사이며, 모든 결과에 국사편찬위원회 원문(<a href="https://sillok.history.go.kr" target="_blank" rel="noopener">sillok.history.go.kr</a>) 링크가 붙습니다. ‘AI 사관 원문 생성 실험실’ 탭의 결과는 모델 생성물이므로 사실 확인에는 쓰지 마세요.</p>
+      </details>
+      <details>
+        <summary>Sillok-LM 100M과 350M은 어떻게 다른가요?</summary>
+        <p><a href="https://huggingface.co/darkstar-11e/sillok-100m" target="_blank" rel="noopener">Sillok-LM 100M</a>(100.7M 파라미터)은 4,400 스텝(약 7.6억 토큰)을 학습해 검증 손실 2.9128(PPL 18.41)로 현재 더 정확합니다. <a href="https://huggingface.co/darkstar-11e/sillok-350m" target="_blank" rel="noopener">Sillok-LM 350M</a>(347.1M 파라미터)은 용량이 3.45배 크지만 5,000 스텝(4,096만 토큰) 학습한 초기 연구 체크포인트(검증 손실 3.2509, PPL 25.81)로, 추가 학습과 파인튜닝에 적합합니다.</p>
+      </details>
+      <details>
+        <summary>Sillok-LM 모델은 어떻게 사용하나요?</summary>
+        <p>Hugging Face Transformers에서 <code>AutoModelForCausalLM.from_pretrained("darkstar-11e/sillok-100m")</code>(또는 <code>sillok-350m</code>)으로 불러오고, <code>&lt;|bos|&gt;&lt;|king|&gt;실록&lt;|date|&gt;날짜&lt;|subject|&gt;분류&lt;|title|&gt;제목&lt;|hanja|&gt;</code> 형식의 제어 토큰 프롬프트를 넣으면 실록 한문을 이어 씁니다. 자세한 예제는 <a href="https://github.com/tsarkr/sillok" target="_blank" rel="noopener">GitHub</a>에 있습니다.</p>
+      </details>
+      <details>
+        <summary>라이선스와 원천 데이터는 무엇인가요?</summary>
+        <p>코드와 모델 가중치는 Apache-2.0입니다. 원천 데이터는 교육부 국사편찬위원회 조선왕조실록 원문 XML(673개 파일, 30종 실록, 한문 67,707,578자)이며 공공누리 제1유형(출처 표시) 조건을 따릅니다.</p>
+      </details>
+  </section>
 
   <footer>
     <p>
       <strong>Sillok-LM & Digital Chunchugwan</strong> · 원문 출처: 국사편찬위원회 조선왕조실록 XML (381,701건) ·
       <a href="https://github.com/tsarkr/sillok" target="_blank" rel="noopener">GitHub</a> ·
-      <a href="https://huggingface.co/darkstar-11e/sillok-100m" target="_blank" rel="noopener">Hugging Face</a>
+      <a href="https://huggingface.co/darkstar-11e/sillok-100m" target="_blank" rel="noopener">Hugging Face (100M)</a> ·
+      <a href="https://huggingface.co/darkstar-11e/sillok-350m" target="_blank" rel="noopener">Hugging Face (350M)</a> ·
+      <a href="/llms.txt">llms.txt</a>
     </p>
   </footer>
 </div>
@@ -612,6 +856,15 @@ async function runLabGenerate() {
 }
 
 checkStatus();
+
+// Deep link: https://sillok.tsar.kr/?q=훈민정음 (Schema.org SearchAction target)
+(function () {
+  const q = new URLSearchParams(window.location.search).get('q');
+  if (q && q.trim()) {
+    document.getElementById('queryInput').value = q.trim();
+    runSearch();
+  }
+})();
 </script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

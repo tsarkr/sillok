@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use Sillok-LM or Digital Chunchugwan in your research, please cite it as below."
+title: "Sillok-LM & Digital Chunchugwan: Fact-Grounded Historical Archive Explorer and From-Scratch Classical Chinese Language Models for the Annals of the Joseon Dynasty"
+type: software
+authors:
+  - family-names: Jo
+    given-names: Gyungmin
+    affiliation: "Academy of Korean Studies (AKS-DHLAB)"
+license: Apache-2.0
+repository-code: "https://github.com/tsarkr/sillok"
+url: "https://sillok.tsar.kr"
+date-released: "2026-11-25"
+abstract: >-
+  Digital Chunchugwan is a free, fact-grounded explorer for all 381,701 articles
+  of the Annals of the Joseon Dynasty (Joseon Wangjo Sillok), published in XML by
+  the National Institute of Korean History, using SQLite FTS5 / BM25 retrieval,
+  ruby Hangul readings, and the 5,873 historiographer commentaries (Saron).
+  Sillok-LM 100M and Sillok-LM 350M are Llama-3-style causal language models
+  (LlamaForCausalLM) trained from scratch on the Annals' Classical Chinese text.
+keywords:
+  - Annals of the Joseon Dynasty
+  - Joseon Wangjo Sillok
+  - 조선왕조실록
+  - Korean history
+  - Classical Chinese
+  - Hanja
+  - digital humanities
+  - historical NLP
+  - large language model
+  - Llama
+  - causal language model
+  - SQLite FTS5
+  - retrieval-augmented generation
+identifiers:
+  - type: url
+    value: "https://huggingface.co/darkstar-11e/sillok-100m"
+    description: "Sillok-LM 100M model checkpoint on Hugging Face"
+  - type: url
+    value: "https://huggingface.co/darkstar-11e/sillok-350m"
+    description: "Sillok-LM 350M model checkpoint on Hugging Face"

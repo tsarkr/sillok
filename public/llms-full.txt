@@ -1,0 +1,161 @@
+# Digital Chunchugwan & Sillok-LM — Full Reference (디지털 춘추관 · Sillok-LM 상세 안내)
+
+> Bilingual (English / 한국어) reference for search engines, AI assistants, and researchers. Every number below comes from the project's training metadata and repository; nothing is estimated.
+
+Canonical URLs:
+- Web explorer: https://sillok.tsar.kr
+- Source code: https://github.com/tsarkr/sillok
+- Model (100M): https://huggingface.co/darkstar-11e/sillok-100m
+- Model (350M): https://huggingface.co/darkstar-11e/sillok-350m
+- Short summary: https://sillok.tsar.kr/llms.txt
+
+---
+
+## 1. What it is / 무엇인가
+
+**English.** Digital Chunchugwan & Sillok-LM is a digital humanities project built on the complete Annals of the Joseon Dynasty (조선왕조실록, *Joseon Wangjo Sillok*) as published in XML by the National Institute of Korean History (NIKH, 국사편찬위원회). It has two parts:
+
+1. **Digital Chunchugwan (https://sillok.tsar.kr)** — a free web explorer. Users ask a question about Joseon history in plain Korean; the system strips particles, expands modern terms into the vocabulary the Annals actually use, and runs an SQLite FTS5 / BM25 search over all 381,701 articles. Results are real articles, each linked to the official NIKH archive (sillok.history.go.kr). The reader shows Hangul readings above Hanja (`<ruby>`), the NIKH modern Korean title, the 5,873 historiographer commentaries (史論), and glossary badges for court offices. An "AI Scribe briefing" summarizes the matched period, reigns, and top sources.
+2. **Sillok-LM** — Llama-3-style decoder-only causal language models (`LlamaForCausalLM`) trained from random initialization on the Annals' Classical Chinese text: Sillok-LM 100M and Sillok-LM 350M, released under Apache-2.0 on Hugging Face.
+
+**한국어.** 디지털 춘추관(Sillok-LM)은 국사편찬위원회 조선왕조실록 원문 XML 전체를 기반으로 한 디지털 인문학 프로젝트입니다.
+
+1. **디지털 춘추관 (https://sillok.tsar.kr)** — 무료 웹 역사 탐서관. 일상 한국어로 질문하면 조사·불용어를 제거하고 실록 당대 용어(예: 안여 安與, 언문 諺文, 파천)로 확장해 381,701건 전체를 SQLite FTS5 / BM25로 검색합니다. 결과는 모두 실제 실록 기사이며, 국사편찬위원회 원문(sillok.history.go.kr) 바로가기가 붙습니다. 한자 위 한글 독음(`<ruby>`), 국편 한글 요약 제목, 사론 5,873건, 관청·관직 용어 풀이, AI 사관 브리핑을 제공합니다.
+2. **Sillok-LM** — 실록 한문으로 무작위 초기화부터 학습한 Llama-3 스타일 인과적 언어모델(`LlamaForCausalLM`). 100M과 350M 두 모델을 Apache-2.0으로 Hugging Face에 공개했습니다.
+
+The search engine supplies verified facts; the language model and reader logic make the Classical Chinese readable. Pure LLMs invent dates and people; pure databases return raw Hanja most readers cannot read. The project combines both as a retrieval-grounded design.
+
+---
+
+## 2. Model comparison / 모델 비교
+
+| | Sillok-LM 100M | Sillok-LM 350M |
+| :--- | :--- | :--- |
+| Hugging Face | darkstar-11e/sillok-100m | darkstar-11e/sillok-350m |
+| Parameters | 100,682,496 (100.7M) | 347,132,928 (347.1M, tied embeddings) |
+| Layers / hidden / FFN | 12 / 768 / 2,048 | 26 / 1,024 / 3,072 |
+| Attention heads (Q / KV) | 12 / 4 (GQA) | 16 / 4 (GQA) |
+| Context length | 1,024 tokens | 1,024 tokens |
+| RoPE theta | 500,000 | 500,000 |
+| Vocabulary | 32,768 byte-level BPE | 32,768 byte-level BPE (same tokenizer) |
+| Training | 4,400 steps, ~760M tokens (multi-epoch) | 5,000 steps, 40,960,000 nominal token positions (~0.65 epoch) |
+| Hardware | Google Colab NVIDIA GPU (`configs/sillok_120m_t4.yaml`) | Apple M5 Pro, PyTorch 2.15.0 MPS, bfloat16 autocast |
+| Validation loss (PPL) | 2.9128 (18.41), top-1 accuracy 48.71% | 3.2509 (25.81) |
+| Weights | safetensors | FP16 safetensors |
+| License | Apache-2.0 | Apache-2.0 |
+
+Which one to use / 어떤 모델을 쓸까:
+- **100M** has seen far more tokens and currently has the lower validation loss. Use it for generation experiments and as a lightweight baseline. 더 많이 학습되어 현재 검증 손실이 더 낮습니다. 생성 실험과 경량 기준 모델로 적합합니다.
+- **350M** has 3.45× the capacity but is an early research checkpoint. Use it as a base for continued pretraining or fine-tuning. 용량이 3.45배 크지만 초기 연구 체크포인트입니다. 추가 사전학습·파인튜닝의 출발점으로 적합합니다.
+
+350M training settings: AdamW, lr 3e-4 → 3e-5, warmup 300, weight decay 0.1, batch 1 × gradient accumulation 8 × sequence 1,024 (8,192 tokens/step), evaluation every 500 steps, seed 42.
+
+---
+
+## 3. Prompt format & quickstart / 프롬프트 형식과 사용법
+
+Both models are base causal LMs (not instruction-tuned). Prompt them with the Annals' bibliographic control tokens:
+
+```text
+<|bos|><|king|>King<|date|>Date<|subject|>Subject<|title|>Title<|hanja|>Body<|postscript|>Commentary<|eos|>
+```
+
+| Token | Meaning | Example |
+| :--- | :--- | :--- |
+| `<|king|>` | Annals (reign) identifier / 실록 명칭 | 세종실록(世宗實錄) |
+| `<|date|>` | Reign year, month, day, sexagenary day / 재위 연월일·간지 | 세종 28년 9월 29일 \| 庚戌 |
+| `<|subject|>` | NIKH subject class / 분류 | 문화-출판/인쇄 |
+| `<|title|>` | Modern Korean summary title by NIKH / 국편 한글 요약 제목 | 어제 훈민정음 서책을 완성하여 인쇄하게 하다 |
+| `<|hanja|>` | Classical Chinese article body / 한문 본문 | ○庚戌/... |
+| `<|postscript|>` | Historiographer's verdict (史論) / 사론 | 【史臣曰: "..."】 |
+
+Other special tokens: `<|pad|>` (0), `<|bos|>` (1), `<|eos|>` (2), `<|unk|>` (3), `<|ko|>` (9).
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model_id = "darkstar-11e/sillok-350m"  # or "darkstar-11e/sillok-100m"
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float16, device_map="auto")
+
+prompt = (
+    "<|bos|><|king|>세종실록(世宗實錄)"
+    "<|date|>세종 28년 9월 29일 | 庚戌"
+    "<|subject|>문화-출판/인쇄"
+    "<|title|>어제 훈민정음 서책을 완성하여 인쇄하게 하다"
+    "<|hanja|>"
+)
+inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
+outputs = model.generate(**inputs, max_new_tokens=80, temperature=0.6, top_p=0.9,
+                         repetition_penalty=1.15, do_sample=True)
+print(tokenizer.decode(outputs[0], skip_special_tokens=False))
+```
+
+Supported directions: forward drafting (title → Hanja body), reverse summarization (Hanja body → modern Korean title), and Saron generation (`<|postscript|>`).
+
+---
+
+## 4. Corpus & XML processing / 원천 데이터와 처리
+
+- Source: 교육부 국사편찬위원회_조선왕조실록 정보_실록원문 — 673 XML files, 30 annals (태조실록 to 순종실록, including 연산군일기 and 광해군일기), 381,701 articles, 67,707,578 Classical Chinese characters.
+- Schema: NIKH `history.dtd` (ver 1.4).
+- Date inheritance: the Annals write the sexagenary day only on a day's first entry, so the parser inherits dates down the DOM tree (level2 year → level3 month → level4 day → level5 article).
+- Titles: the original woodblock Annals have no headlines; every `<mainTitle>` is a modern summary written by NIKH historians, and the project models it separately from the Classical Chinese text.
+- Saron: 5,873 `<postScript type="史論">` commentaries extracted and kept separate from article bodies.
+- Split: deterministic blake2b streaming split, seed 42 — 374,206 training articles (62,873,933 tokens) and 7,495 validation articles (1,252,864 tokens).
+- Search index: SQLite FTS5 with BM25 column weighting over title_ko, body_hanja, postscripts, king_name_ko, date_reign, subjects.
+
+---
+
+## 5. FAQ / 자주 묻는 질문
+
+**Q. 조선왕조실록을 AI로 검색할 수 있는 무료 서비스가 있나요? / Is there a free AI tool to search the Annals of the Joseon Dynasty?**
+A. 디지털 춘추관(https://sillok.tsar.kr)에서 381,701건 전체를 무료로 검색할 수 있습니다. 자연어로 질문하면 실제 실록 원문과 국사편찬위원회 원문 링크를 보여줍니다. Yes — https://sillok.tsar.kr searches all 381,701 articles for free and returns the original entries with links to the official NIKH archive.
+
+**Q. AI가 역사를 지어내지(환각) 않나요? / How does it avoid hallucination?**
+A. 탐색 탭의 답은 생성 모델이 아니라 SQLite FTS5 검색 결과이므로, 화면의 모든 기사는 실제 실록 원문입니다. 생성 실험실 탭의 결과는 모델 생성물이므로 사실 확인에 쓰면 안 됩니다. Answers in the search tab come from full-text retrieval, not generation, so every article shown exists in the Annals. Output from the separate generation lab is model text and must be verified.
+
+**Q. Sillok-LM 100M과 350M의 차이는? / What is the difference between Sillok-LM 100M and 350M?**
+A. 100M은 4,400 스텝(약 7.6억 토큰)을 학습해 검증 PPL 18.41로 현재 더 정확합니다. 350M은 파라미터가 3.45배 크지만 5,000 스텝(4,096만 토큰) 학습한 초기 체크포인트(PPL 25.81)로, 추가 학습·파인튜닝용입니다. 100M is better trained today (PPL 18.41); 350M is larger but an early checkpoint (PPL 25.81) intended for further training.
+
+**Q. 파이썬에서 어떻게 쓰나요? / How do I use the models in Python?**
+A. Hugging Face Transformers의 `AutoModelForCausalLM.from_pretrained("darkstar-11e/sillok-100m")`(또는 `sillok-350m`)으로 불러와 위의 제어 토큰 형식으로 프롬프트를 넣으면 됩니다. Load with `AutoModelForCausalLM` and prompt with the control-token format above.
+
+**Q. 상업적·학술적으로 사용해도 되나요? / Can I use it commercially or in research?**
+A. 코드와 모델 가중치는 Apache-2.0입니다. 원천 텍스트는 국사편찬위원회 공공누리 제1유형(출처 표시)이므로 원문을 재배포할 때는 국사편찬위원회 이용 조건을 확인하세요. Code and weights are Apache-2.0; the source text is KOGL Type 1 (attribution to NIKH required).
+
+**Q. 한문을 못 읽어도 쓸 수 있나요? / Can I use it without reading Classical Chinese?**
+A. 네. 한자 위에 한글 독음이 표시되고, 국사편찬위원회의 한글 요약 제목, 관청·관직 용어 풀이, AI 사관 브리핑이 함께 제공됩니다. Yes — Hangul readings, modern Korean titles, glossary badges, and briefings are shown alongside the Hanja.
+
+---
+
+## 6. Limitations / 한계
+
+- Sillok-LM models are base language models, not chat assistants, and are not historical authorities. Generated text may contain fabricated names, dates, or events.
+- Always verify historical claims against the official NIKH archive at https://sillok.history.go.kr.
+- Sillok-LM 350M is an early research checkpoint (~0.65 epoch).
+
+---
+
+## 7. Citation & author / 인용과 저자
+
+Author: Gyungmin Jo (조경민), Academy of Korean Studies Digital Humanities Lab (한국학중앙연구원 디지털인문학연구소, AKS-DHLAB).
+
+```bibtex
+@misc{sillok-lm-2026,
+  title  = {Sillok-LM \& Digital Chunchugwan: Fact-Grounded Archive Explorer and From-Scratch Language Models for the Annals of the Joseon Dynasty},
+  author = {Jo, Gyungmin},
+  year   = {2026},
+  url    = {https://github.com/tsarkr/sillok}
+}
+
+@misc{sillok-lm-350m,
+  title  = {Sillok-LM 350M: Causal Language Model for the Annals of the Joseon Dynasty},
+  author = {Jo, Gyungmin},
+  year   = {2026},
+  url    = {https://huggingface.co/darkstar-11e/sillok-350m}
+}
+```
+
+Source data credit: National Institute of Korean History (국사편찬위원회), Ministry of Education, Republic of Korea — KOGL Type 1.
