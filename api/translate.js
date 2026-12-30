@@ -95,6 +95,9 @@ export default async function handler(req, res) {
       parsed = parseTranslation(html);
     }
     if (!parsed) {
+      if (req.query.debug === '1') {
+        return res.status(200).json({ debug: true, status: response.status, content_type: ct, html_len: html.length, head: html.slice(0, 500), lines: htmlToLines(html).slice(0, 15) });
+      }
       return res.status(404).json({ error: '이 기사는 국역이 제공되지 않습니다.', source_url: sourceUrl });
     }
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
