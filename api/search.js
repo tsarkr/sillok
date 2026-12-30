@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     return res.status(204).end();
   }
 
-  const backend = (process.env.SILLOK_BACKEND_URL || 'https://11e.tail74cb0f.ts.net').replace(/\/$/, '');
+  const backend = (process.env.SILLOK_BACKEND_URL || 'https://api-sillok.tsar.kr').replace(/\/$/, '');
 
   try {
     const isPost = req.method === 'POST';
