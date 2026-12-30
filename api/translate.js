@@ -84,8 +84,16 @@ export default async function handler(req, res) {
     if (!response.ok) {
       return res.status(502).json({ error: `국사편찬위원회 페이지 응답 오류 (HTTP ${response.status})`, source_url: sourceUrl });
     }
-    const html = await response.text();
-    const parsed = parseTranslation(html);
+    const buf = await response.arrayBuffer();
+    const ct = response.headers.get('content-type') || '';
+    const charset = (ct.match(/charset=([\w-]+)/i) || [])[1];
+    let html = new TextDecoder(charset || 'utf-8').decode(buf);
+    let parsed = parseTranslation(html);
+    if (!parsed && !/euc-kr/i.test(charset || '')) {
+      // sillok.history.go.kr serves EUC-KR without always declaring it
+      html = new TextDecoder('euc-kr').decode(buf);
+      parsed = parseTranslation(html);
+    }
     if (!parsed) {
       return res.status(404).json({ error: '이 기사는 국역이 제공되지 않습니다.', source_url: sourceUrl });
     }
