@@ -51,7 +51,7 @@ function parseTranslation(html) {
         copyright = line;
       } else if (/^\[註/.test(line) || /^- \[註/.test(line)) {
         notes.push(line.replace(/^- /, ''));
-      } else if (line.startsWith('- 【') || line.startsWith('【태백산사고본】')) {
+      } else if (line.startsWith('- 【') || line.startsWith('【태백산사고본】') || line.startsWith('【분류】')) {
         // source / classification metadata lines: skip
       } else {
         body.push(line);
