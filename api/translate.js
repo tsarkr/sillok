@@ -35,28 +35,34 @@ function htmlToLines(html) {
 
 function parseTranslation(html) {
   const lines = htmlToLines(html);
-  const start = lines.indexOf('국역');
-  if (start === -1) return null;
-  let end = lines.indexOf('원문', start + 1);
-  if (end === -1) end = lines.length;
-  const section = lines.slice(start + 1, end);
-
-  const body = [];
-  const notes = [];
-  let copyright = '';
-  for (const line of section) {
-    if (line.startsWith('ⓒ')) {
-      copyright = line;
-    } else if (/^\[註/.test(line) || /^- \[註/.test(line)) {
-      notes.push(line.replace(/^- /, ''));
-    } else if (line.startsWith('- 【') || line.startsWith('【태백산사고본】')) {
-      // source / classification metadata lines: skip
-    } else {
-      body.push(line);
+  let best = null;
+  // The page nav also contains 국역/원문 tabs, so try every 국역 heading
+  // and keep the section with the most body text.
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i] !== '국역') continue;
+    let end = lines.indexOf('원문', i + 1);
+    if (end === -1) end = lines.length;
+    const section = lines.slice(i + 1, end);
+    const body = [];
+    const notes = [];
+    let copyright = '';
+    for (const line of section) {
+      if (line.startsWith('ⓒ')) {
+        copyright = line;
+      } else if (/^\[註/.test(line) || /^- \[註/.test(line)) {
+        notes.push(line.replace(/^- /, ''));
+      } else if (line.startsWith('- 【') || line.startsWith('【태백산사고본】')) {
+        // source / classification metadata lines: skip
+      } else {
+        body.push(line);
+      }
     }
+    if (body.length === 0) continue;
+    const charLen = body.join('').length;
+    if (!best || charLen > best.charLen) best = { body, notes, copyright, charLen };
   }
-  if (body.length === 0) return null;
-  return { body, notes, copyright };
+  if (!best) return null;
+  return { body: best.body, notes: best.notes, copyright: best.copyright };
 }
 
 export default async function handler(req, res) {
@@ -95,9 +101,6 @@ export default async function handler(req, res) {
       parsed = parseTranslation(html);
     }
     if (!parsed) {
-      if (req.query.debug === '1') {
-        return res.status(200).json({ debug: true, status: response.status, content_type: ct, html_len: html.length, head: html.slice(0, 500), lines: htmlToLines(html).filter(l => l.includes('국역') || l.includes('원문') || l.includes('훈민')).slice(0, 20), total_lines: htmlToLines(html).length });
-      }
       return res.status(404).json({ error: '이 기사는 국역이 제공되지 않습니다.', source_url: sourceUrl });
     }
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
