@@ -96,7 +96,7 @@ export default async function handler(req, res) {
     }
     if (!parsed) {
       if (req.query.debug === '1') {
-        return res.status(200).json({ debug: true, status: response.status, content_type: ct, html_len: html.length, head: html.slice(0, 500), lines: htmlToLines(html).slice(0, 15) });
+        return res.status(200).json({ debug: true, status: response.status, content_type: ct, html_len: html.length, head: html.slice(0, 500), lines: htmlToLines(html).filter(l => l.includes('국역') || l.includes('원문') || l.includes('훈민')).slice(0, 20), total_lines: htmlToLines(html).length });
       }
       return res.status(404).json({ error: '이 기사는 국역이 제공되지 않습니다.', source_url: sourceUrl });
     }
