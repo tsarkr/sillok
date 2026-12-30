@@ -17,6 +17,10 @@
     {
       "source": "/api/status",
       "destination": "/api/status.js"
+    },
+    {
+      "source": "/api/translate",
+      "destination": "/api/translate.js"
     }
   ],
   "headers": [

@@ -383,6 +383,25 @@
     color: var(--accent-red); margin-bottom: 6px; display: block;
   }
 
+
+  .translate-row { margin-top: 12px; }
+  .translate-btn {
+    font-family: "Noto Sans KR", sans-serif; font-size: 0.85rem; font-weight: 700;
+    background: var(--card); color: var(--accent); border: 1px solid var(--accent);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  }
+  .translate-btn:hover { background: var(--accent); color: #fff; }
+  .translate-btn:disabled { opacity: 0.6; cursor: default; }
+  .translation-box {
+    margin-top: 12px; padding: 14px 16px; background: #fdfaf2;
+    border: 1px solid #e7dcc0; border-radius: 10px; line-height: 1.85;
+    font-size: 0.98rem; color: #292524;
+  }
+  .translation-box p { margin: 0 0 10px; }
+  .translation-notes { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+  .translation-source { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+  .translation-source a { color: var(--accent); }
+
   .glossary-row {
     margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px;
   }
@@ -805,19 +824,55 @@ function rerenderResults() {
             ${dateParts ? `<span class="b-date">${escapeHtml(dateParts)}</span>` : ''}
             ${item.has_saron ? `<span class="b-saron">史論 수록</span>` : ''}
           </div>
-          <a class="nikh-link" href="${escapeHtml(item.nikh_url)}" target="_blank" rel="noopener">국편위 실록 원문 ↗</a>
+          <a class="nikh-link" href="https://sillok.history.go.kr/id/${escapeHtml(item.article_id)}" target="_blank" rel="noopener">국편위 실록 원문 ↗</a>
         </div>
         <h3 class="article-title">${escapeHtml(item.title_ko || '(제목 없음)')}</h3>
         ${subjectsHtml ? `<div class="subject-tags">${subjectsHtml}</div>` : ''}
         ${bodyHtml}
         ${saronHtml}
         ${glossHtml}
+        <div class="translate-row">
+          <button type="button" class="translate-btn" data-translate="${escapeHtml(item.article_id)}">국역 보기 (현대어 해석)</button>
+          <div class="translation-slot"></div>
+        </div>
       </article>
     `;
   }
 
   out.innerHTML = html;
 }
+
+
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-translate]');
+  if (!btn) return;
+  const slot = btn.parentElement.querySelector('.translation-slot');
+  if (slot.dataset.loaded) {
+    slot.style.display = slot.style.display === 'none' ? '' : 'none';
+    btn.textContent = slot.style.display === 'none' ? '국역 보기 (현대어 해석)' : '국역 접기';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '국역 불러오는 중...';
+  try {
+    const res = await fetch('/api/translate?id=' + encodeURIComponent(btn.dataset.translate));
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '국역을 불러오지 못했습니다.');
+    const paras = data.translation.map(t => `<p>${escapeHtml(t)}</p>`).join('');
+    const notes = (data.notes || []).length
+      ? `<div class="translation-notes">${data.notes.map(n => escapeHtml(n)).join('<br>')}</div>` : '';
+    const copy = data.copyright ? ` · ${escapeHtml(data.copyright)}` : '';
+    slot.innerHTML = `<div class="translation-box">${paras}${notes}` +
+      `<div class="translation-source">국역 출처: <a href="${escapeHtml(data.source_url)}" target="_blank" rel="noopener">국사편찬위원회 조선왕조실록</a>${copy}</div></div>`;
+    slot.dataset.loaded = '1';
+    btn.textContent = '국역 접기';
+  } catch (err) {
+    slot.innerHTML = `<div class="translation-box">${escapeHtml(err.message)}</div>`;
+    btn.textContent = '국역 보기 (현대어 해석)';
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 async function runLabGenerate() {
   const btn = document.getElementById('labGenBtn');
